@@ -2,28 +2,28 @@ package server
 
 import (
 	"fmt"
+	"log/slog"
 	"net/http"
 
 	"github.com/kevinfrom/go-url-shortener/internal/config"
-	v1handlers "github.com/kevinfrom/go-url-shortener/internal/server/v1/handlers"
+	"github.com/kevinfrom/go-url-shortener/internal/server/handlers"
 )
 
 type Server struct {
 	address string
 }
 
-func NewServer(c config.Config) *Server {
-	http.HandleFunc("/api/v1/health", v1handlers.HandleHealth)
+func NewServer(c *config.Config, logger *slog.Logger) *Server {
+	logger.Debug("registering handlers")
+	http.HandleFunc("/health", handlers.HealthHandler)
+	http.HandleFunc("/redirects", handlers.RedirectsHandler)
+	http.HandleFunc("/{short_code}", handlers.ShortUrlHandler)
 
 	return &Server{
 		address: fmt.Sprintf(":%d", c.Port()),
 	}
 }
 
-func (s *Server) Address() string {
-	return s.address
-}
-
 func (s *Server) Start() error {
-	return http.ListenAndServe(s.Address(), nil)
+	return http.ListenAndServe(s.address, nil)
 }

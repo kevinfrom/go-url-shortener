@@ -14,9 +14,19 @@ func main() {
 		log.Fatalf("failed to load config: %v", err)
 	}
 
-	logger := logging.NewLogger(config)
+	err = logging.InitLogger(config)
+	if err != nil {
+		log.Fatalf("failed to initialize logger: %v", err)
+	}
 
-	logger.Debug("starting server")
-	server := server.NewServer(config)
+	logger, err := logging.GetLogger()
+	if err != nil {
+		log.Fatalf("failed to get logger: %v", err)
+	}
+
+	logger.Debug("creating server")
+	server := server.NewServer(config, logger)
+
+	logger.Info("starting server")
 	log.Fatal(server.Start())
 }
