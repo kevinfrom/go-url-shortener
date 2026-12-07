@@ -50,5 +50,6 @@ func createShortUrl(w http.ResponseWriter, req *http.Request) {
 	type SuccessResponse struct {
 		ShortCode state.ShortCode `json:"short_code"`
 	}
+	w.Header().Set("content-type", "application/json")
 	json.MarshalWrite(w, SuccessResponse{ShortCode: shortCode})
 }
